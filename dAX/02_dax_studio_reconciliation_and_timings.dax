@@ -1,0 +1,36 @@
+/*
+ * File: dax/02_dax_studio_reconciliation_and_timings.dax
+ * Usage: Run in DAX Studio with Clear Cache + Server Timings enabled.
+ */
+
+DEFINE
+    VAR Q3Filter =
+        TREATAS ( { "2026-Q3" }, Dim_Date[Calendar_Quarter] )
+    VAR BranchLeafRows =
+        SUMMARIZECOLUMNS (
+            Dim_Branch[Region_Code],
+            Dim_Branch[Branch_Code],
+            Dim_Customer[Account_Segment],
+            Q3Filter,
+            "Gross_Invoiced_USD", [Gross Invoiced Sales],
+            "Line_Discount_USD", [Line Discount Amount],
+            "Credit_Returns_USD", [Credit Memo Returns],
+            "Net_Invoiced_USD", [Net Invoiced Sales]
+        )
+    VAR SumOfLeafRows =
+        SUMX ( BranchLeafRows, [Net_Invoiced_USD] )
+    VAR UnfilteredMatrixGrandTotal =
+        CALCULATE ( [Net Invoiced Sales], Q3Filter )
+
+EVALUATE
+BranchLeafRows
+ORDER BY
+    Dim_Branch[Region_Code] ASC,
+    Dim_Branch[Branch_Code] ASC
+
+EVALUATE
+ROW (
+    "Sum_Of_Leaf_Grain_USD", SumOfLeafRows,
+    "Matrix_Grand_Total_USD", UnfilteredMatrixGrandTotal,
+    "Additive_Rollup_Delta_USD", ROUND ( UnfilteredMatrixGrandTotal - SumOfLeafRows, 2 )
+)
