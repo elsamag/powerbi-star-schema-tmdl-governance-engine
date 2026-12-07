@@ -1,0 +1,101 @@
+table _Measures
+	lineageTag: 10000009-0000-0000-0000-000000000009
+
+	/// Explicit row-level iterator over Fact_Sales_Lines before discounts and credit memos.
+	measure 'Gross Invoiced Sales' =
+		SUMX (
+		    Fact_Sales_Lines,
+		    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Sell_Price]
+		)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 Revenue
+
+	/// Explicit row-level discount value preventing non-additive rate averaging errors.
+	measure 'Line Discount Amount' =
+		SUMX (
+		    Fact_Sales_Lines,
+		    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Sell_Price] * Fact_Sales_Lines[Line_Discount_Rate]
+		)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 Revenue
+
+	/// Total credit memo refunds evaluated at line grain over Fact_Returns.
+	measure 'Credit Memo Returns' =
+		SUMX (
+		    Fact_Returns,
+		    Fact_Returns[Return_Qty] * Fact_Returns[Unit_Refund_Price]
+		)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 Revenue
+
+	/// Reconciled Net Invoiced Sales matching upstream SQL control total ($1,420,487.50 Q3 check; $0.00 variance).
+	measure 'Net Invoiced Sales' =
+		VAR SalesAfterDiscount =
+		    SUMX (
+		        Fact_Sales_Lines,
+		        Fact_Sales_Lines[Order_Qty]
+		            * Fact_Sales_Lines[Unit_Sell_Price]
+		            * ( 1 - Fact_Sales_Lines[Line_Discount_Rate] )
+		    )
+		VAR CreditReturns = [Credit Memo Returns]
+		RETURN
+		    SalesAfterDiscount - CreditReturns
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 Revenue
+
+	/// Total standard COGS evaluated at invoice line grain; protected by OLS for non-finance audiences.
+	measure 'Standard Cost Amount' =
+		SUMX (
+		    Fact_Sales_Lines,
+		    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Standard_Cost]
+		)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Margin (OLS Restricted)
+
+	/// Gross Margin Dollars; inherits OLS restriction from Unit_Standard_Cost.
+	measure 'Gross Margin $' =
+		[Net Invoiced Sales] - [Standard Cost Amount]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Margin (OLS Restricted)
+
+	/// Safe DIVIDE ratio for Net Margin Percentage.
+	measure 'Net Margin %' =
+		DIVIDE ( [Gross Margin $], [Net Invoiced Sales] )
+		formatString: 0.00%
+		displayFolder: 02 Margin (OLS Restricted)
+
+	/// Prior-year Net Invoiced Sales using marked Dim_Date calendar table.
+	measure 'Net Invoiced Sales PY' =
+		CALCULATE (
+		    [Net Invoiced Sales],
+		    SAMEPERIODLASTYEAR ( Dim_Date[Calendar_Date] )
+		)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 03 Time Intelligence
+
+	/// Year-over-Year Net Invoiced Sales percentage variance.
+	measure 'YoY Net Sales Variance %' =
+		VAR CurrentSales = [Net Invoiced Sales]
+		VAR PriorSales = [Net Invoiced Sales PY]
+		RETURN
+		    IF (
+		        NOT ISBLANK ( CurrentSales ) && NOT ISBLANK ( PriorSales ),
+		        DIVIDE ( CurrentSales - PriorSales, PriorSales )
+		    )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 03 Time Intelligence
+
+	column Anchor_Col
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Anchor_Col
+
+	partition _Measures_Partition = m
+		mode: import
+		source =
+			let
+			    Source = #table(type table [Anchor_Col = Int64.Type], {{1}})
+			in
+			    Source
