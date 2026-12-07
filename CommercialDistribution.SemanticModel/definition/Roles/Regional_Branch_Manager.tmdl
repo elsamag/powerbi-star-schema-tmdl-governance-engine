@@ -1,1 +1,8 @@
-Regional_Branch_Manager.tmdl
+role Regional_Branch_Manager
+	modelPermission: read
+
+	tablePermission Dim_Branch =
+		CONTAINSSTRING (
+		    "|" & LOWER ( Dim_Branch[Authorized_UPN_List] ) & "|",
+		    "|" & LOWER ( USERPRINCIPALNAME () ) & "|"
+		)
