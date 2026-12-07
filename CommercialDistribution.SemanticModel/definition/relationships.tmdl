@@ -1,0 +1,54 @@
+relationship rel_FactSalesLines_DimDate
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Sales_Lines.Order_Date_Key
+	toColumn: Dim_Date.Date_Key
+
+relationship rel_FactSalesLines_DimCustomer
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Sales_Lines.Customer_Key
+	toColumn: Dim_Customer.Customer_Key
+
+relationship rel_FactSalesLines_DimProduct
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Sales_Lines.Product_Key
+	toColumn: Dim_Product.Product_Key
+
+relationship rel_FactSalesLines_DimBranch
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Sales_Lines.Branch_Key
+	toColumn: Dim_Branch.Branch_Key
+
+relationship rel_FactSalesLines_DimSalesRep
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Sales_Lines.SalesRep_Key
+	toColumn: Dim_SalesRep.SalesRep_Key
+
+relationship rel_FactSalesLines_DimChannel
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Sales_Lines.Channel_Key
+	toColumn: Dim_Channel.Channel_Key
+
+relationship rel_FactReturns_DimDate
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Returns.Return_Date_Key
+	toColumn: Dim_Date.Date_Key
+
+relationship rel_FactReturns_DimCustomer
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Returns.Customer_Key
+	toColumn: Dim_Customer.Customer_Key
+
+relationship rel_FactReturns_DimProduct
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Returns.Product_Key
+	toColumn: Dim_Product.Product_Key
+
+relationship rel_FactReturns_DimBranch
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Returns.Branch_Key
+	toColumn: Dim_Branch.Branch_Key
+
+relationship rel_FactReturns_DimChannel
+	crossFilteringBehavior: oneDirection
+	fromColumn: Fact_Returns.Channel_Key
+	toColumn: Dim_Channel.Channel_Key
