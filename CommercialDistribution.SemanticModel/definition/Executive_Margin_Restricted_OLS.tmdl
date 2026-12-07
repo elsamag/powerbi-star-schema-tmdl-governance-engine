@@ -1,0 +1,5 @@
+role Executive_Margin_Restricted_OLS
+	modelPermission: read
+
+	tablePermission Fact_Sales_Lines
+		columnPermission Unit_Standard_Cost = none
