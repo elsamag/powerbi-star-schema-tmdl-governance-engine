@@ -1,0 +1,7 @@
+# Power BI Project (PBIP) & Tabular Editor local untracked artifacts
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+*.vpax
+.DS_Store
+Thumbs.db
