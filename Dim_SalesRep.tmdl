@@ -1,0 +1,29 @@
+table Dim_SalesRep
+	lineageTag: 10000007-0000-0000-0000-000000000007
+
+	column SalesRep_Key
+		dataType: int64
+		isHidden
+		isKey
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: SalesRep_Key
+
+	column SalesRep_Name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SalesRep_Name
+
+	column Territory_Group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Territory_Group
+
+	partition Dim_SalesRep_Partition = m
+		mode: import
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    rpt_View = Source{[Schema="rpt",Item="vw_dim_salesrep"]}[Data]
+			in
+			    rpt_View

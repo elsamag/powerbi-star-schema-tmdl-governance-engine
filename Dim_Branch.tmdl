@@ -1,0 +1,47 @@
+table Dim_Branch
+	lineageTag: 10000006-0000-0000-0000-000000000006
+
+	column Branch_Key
+		dataType: int64
+		isHidden
+		isKey
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Branch_Key
+
+	column Branch_Code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Branch_Code
+
+	column Branch_Name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Branch_Name
+
+	column Region_Code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region_Code
+
+	column Country_Code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Country_Code
+
+	/// Pipe-delimited lowercase Entra ID UPNs synced from upstream governance entitlement view
+	column Authorized_UPN_List
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Authorized_UPN_List
+
+	partition Dim_Branch_Partition = m
+		mode: import
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    rpt_View = Source{[Schema="rpt",Item="vw_dim_branch"]}[Data]
+			in
+			    rpt_View
