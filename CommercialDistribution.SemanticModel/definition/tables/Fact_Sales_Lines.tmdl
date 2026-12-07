@@ -1,0 +1,96 @@
+table Fact_Sales_Lines
+	lineageTag: 10000001-0000-0000-0000-000000000001
+
+	column Sales_Line_Key
+		dataType: int64
+		isHidden
+		isKey
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Sales_Line_Key
+
+	column Order_Date_Key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Order_Date_Key
+
+	column Customer_Key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Customer_Key
+
+	column Product_Key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Product_Key
+
+	column Branch_Key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Branch_Key
+
+	column SalesRep_Key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: SalesRep_Key
+
+	column Channel_Key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Channel_Key
+
+	column Order_Qty
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order_Qty
+
+	column Unit_Sell_Price
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: none
+		sourceColumn: Unit_Sell_Price
+
+	column Unit_Standard_Cost
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		summarizeBy: none
+		sourceColumn: Unit_Standard_Cost
+
+	column Line_Discount_Rate
+		dataType: decimal
+		isHidden
+		formatString: 0.00%
+		summarizeBy: none
+		sourceColumn: Line_Discount_Rate
+
+	column Order_UTC
+		dataType: dateTime
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Order_UTC
+
+	partition Fact_Sales_Lines_Partition = m
+		mode: import
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    rpt_View = Source{[Schema="rpt",Item="vw_fact_sales_lines"]}[Data],
+			    IncrementalWindow = Table.SelectRows(rpt_View, each [Order_UTC] >= RangeStart and [Order_UTC] < RangeEnd)
+			in
+			    IncrementalWindow

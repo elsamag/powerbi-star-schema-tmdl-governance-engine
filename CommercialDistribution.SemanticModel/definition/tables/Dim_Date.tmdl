@@ -1,0 +1,53 @@
+table Dim_Date
+	lineageTag: 10000003-0000-0000-0000-000000000003
+	dataCategory: Time
+
+	column Date_Key
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Date_Key
+
+	column Calendar_Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Calendar_Date
+
+	column Calendar_Year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Calendar_Year
+
+	column Calendar_Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Calendar_Quarter
+
+	column Month_Name
+		dataType: string
+		sortByColumn: Month_Number
+		summarizeBy: none
+		sourceColumn: Month_Name
+
+	column Month_Number
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Month_Number
+
+	column Year_Month_Int
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Year_Month_Int
+
+	partition Dim_Date_Partition = m
+		mode: import
+		source =
+			let
+			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
+			    rpt_View = Source{[Schema="rpt",Item="vw_dim_date"]}[Data]
+			in
+			    rpt_View
