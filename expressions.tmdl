@@ -1,9 +1,0 @@
-expression SqlServerHost = "syn-commercial-dist-prod.database.windows.net" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-
-expression SqlDatabaseName = "dw_commercial_distribution" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-
-/// Incremental Refresh lower bound (inclusive: >= RangeStart)
-expression RangeStart = #datetime(2026, 9, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
-
-/// Incremental Refresh upper bound (exclusive: < RangeEnd)
-expression RangeEnd = #datetime(2026, 10, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
