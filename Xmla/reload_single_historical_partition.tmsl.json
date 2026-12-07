@@ -1,0 +1,12 @@
+{
+  "refresh": {
+    "type": "full",
+    "objects": [
+      {
+        "database": "CommercialDistribution",
+        "table": "Fact_Sales_Lines",
+        "partition": "2025Q2"
+      }
+    ]
+  }
+}
