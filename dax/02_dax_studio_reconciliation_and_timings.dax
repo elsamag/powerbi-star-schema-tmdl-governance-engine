@@ -1,6 +1,7 @@
 /*
  * File: dax/02_dax_studio_reconciliation_and_timings.dax
- * Usage: Run in DAX Studio with Clear Cache + Server Timings enabled.
+ * Usage: Run in DAX Studio against CommercialDistribution.pbip (DataSourceMode = "SyntheticSeed")
+ *        with Clear Cache + Server Timings enabled to verify Item 1 outputs live.
  */
 
 DEFINE
@@ -10,17 +11,23 @@ DEFINE
         SUMMARIZECOLUMNS (
             Dim_Branch[Region_Code],
             Dim_Branch[Branch_Code],
-            Dim_Customer[Account_Segment],
+            Dim_Customer[Customer_Name],
             Q3Filter,
             "Gross_Invoiced_USD", [Gross Invoiced Sales],
-            "Line_Discount_USD", [Line Discount Amount],
             "Credit_Returns_USD", [Credit Memo Returns],
-            "Net_Invoiced_USD", [Net Invoiced Sales]
+            "True_SUMX_Net_USD", [Net Invoiced Sales],
+            "Legacy_VertiPaq_DAX_USD", [Net Invoiced Sales (Legacy Broken)],
+            "Legacy_Upstream_Fanout_USD", [Net Invoiced Sales (Legacy Upstream Fanout)],
+            "Upstream_Overstatement_Pct", [Legacy Upstream Overstatement %]
         )
-    VAR SumOfLeafRows =
-        SUMX ( BranchLeafRows, [Net_Invoiced_USD] )
-    VAR UnfilteredMatrixGrandTotal =
+    VAR SumOfTrueLeafRows =
+        SUMX ( BranchLeafRows, [True_SUMX_Net_USD] )
+    VAR TrueGrandTotal =
         CALCULATE ( [Net Invoiced Sales], Q3Filter )
+    VAR LegacyVertiPaqGrandTotal =
+        CALCULATE ( [Net Invoiced Sales (Legacy Broken)], Q3Filter )
+    VAR LegacyFanoutGrandTotal =
+        CALCULATE ( [Net Invoiced Sales (Legacy Upstream Fanout)], Q3Filter )
 
 EVALUATE
 BranchLeafRows
@@ -30,7 +37,12 @@ ORDER BY
 
 EVALUATE
 ROW (
-    "Sum_Of_Leaf_Grain_USD", SumOfLeafRows,
-    "Matrix_Grand_Total_USD", UnfilteredMatrixGrandTotal,
-    "Additive_Rollup_Delta_USD", ROUND ( UnfilteredMatrixGrandTotal - SumOfLeafRows, 2 )
+    "Sum_Of_True_Leaf_Rows_USD", SumOfTrueLeafRows,
+    "True_SUMX_Grand_Total_USD", TrueGrandTotal,
+    "Additive_Rollup_Delta_USD", ROUND ( TrueGrandTotal - SumOfTrueLeafRows, 2 ),
+    "Legacy_VertiPaq_Grand_Total_USD", ROUND ( LegacyVertiPaqGrandTotal, 2 ),
+    "Legacy_VertiPaq_Skew_USD", ROUND ( LegacyVertiPaqGrandTotal - TrueGrandTotal, 2 ),
+    "Legacy_Upstream_Fanout_Grand_Total_USD", ROUND ( LegacyFanoutGrandTotal, 2 ),
+    "Legacy_Upstream_Overstatement_USD", ROUND ( LegacyFanoutGrandTotal - TrueGrandTotal, 2 ),
+    "Legacy_Upstream_Overstatement_Pct", ROUND ( DIVIDE ( LegacyFanoutGrandTotal - TrueGrandTotal, TrueGrandTotal ) * 100, 2 )
 )

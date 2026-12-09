@@ -1,6 +1,12 @@
 /*
  * File: dax/01_legacy_vs_refactored_sumx.dax
- * Ref: EIS-PBI-2026-09-AUD (30.00% Matrix Total Overstatement Remediation)
+ * Ref: EIS-PBI-2026-09-AUD (Separating VertiPaq Measure Skew vs Upstream Join Fan-Out)
+ *
+ * Important VertiPaq Modeling Distinction (Verified on 4-Row Seed in DAX Studio):
+ *   1. Reconciled SUMX ([Net Invoiced Sales]) on clean 1:* star schema : $1,420,487.50 ($0.00 variance)
+ *   2. Legacy SUM * AVERAGE evaluated inside VertiPaq (no row copying) : $1,409,896.56 (-$10,590.94 / -0.75%)
+ *   3. Legacy upstream SQL/Power Query Merge fan-out (5 rows loaded)
+ *      combined with SUM * AVERAGE gross minus reconciled returns      : $1,846,633.75 (+$426,146.25 / +30.00%)
  */
 
 Net Invoiced Sales (Legacy Broken) =

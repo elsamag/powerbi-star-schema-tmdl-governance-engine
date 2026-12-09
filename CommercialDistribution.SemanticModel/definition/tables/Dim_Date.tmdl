@@ -6,6 +6,7 @@ table Dim_Date
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: f46d2afd-4a22-45ae-999e-ae4de97224fb
 		summarizeBy: none
 		sourceColumn: Date_Key
 
@@ -13,41 +14,69 @@ table Dim_Date
 		dataType: dateTime
 		isKey
 		formatString: yyyy-mm-dd
+		lineageTag: 032ccae6-79dc-4ef7-a895-9e0aa1b8bbfb
 		summarizeBy: none
 		sourceColumn: Calendar_Date
 
 	column Calendar_Year
 		dataType: int64
+		lineageTag: ff449b09-bee4-4edf-9878-38852ecfd5a6
 		summarizeBy: none
 		sourceColumn: Calendar_Year
 
 	column Calendar_Quarter
 		dataType: string
+		lineageTag: 25d2c2cb-7a07-48fa-9442-a92ba61f72c7
 		summarizeBy: none
 		sourceColumn: Calendar_Quarter
 
 	column Month_Name
 		dataType: string
-		sortByColumn: Month_Number
+		lineageTag: f9ae225f-32e0-4096-84fc-b27fd9ea7735
 		summarizeBy: none
 		sourceColumn: Month_Name
+		sortByColumn: Month_Number
 
 	column Month_Number
 		dataType: int64
 		isHidden
+		lineageTag: f86a92d4-a657-4f29-9024-1cb3261548c3
 		summarizeBy: none
 		sourceColumn: Month_Number
 
 	column Year_Month_Int
 		dataType: int64
+		lineageTag: 852320f4-4411-4301-a0a9-39fe1c7190e6
 		summarizeBy: none
 		sourceColumn: Year_Month_Int
 
 	partition Dim_Date_Partition = m
 		mode: import
 		source =
-			let
-			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
-			    rpt_View = Source{[Schema="rpt",Item="vw_dim_date"]}[Data]
-			in
-			    rpt_View
+				let
+				    Source = if DataSourceMode = "SqlServer" then
+				        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_dim_date"]}[Data]
+				    else
+				        let
+				            Dates = List.Dates(#date(2025, 1, 1), 730, #duration(1, 0, 0, 0)),
+				            Rows = List.Transform(
+				                Dates,
+				                (d) => {
+				                    Date.Year(d) * 10000 + Date.Month(d) * 100 + Date.Day(d),
+				                    DateTime.From(d),
+				                    Date.Year(d),
+				                    Number.ToText(Date.Year(d)) & "-Q" & Number.ToText(Date.QuarterOfYear(d)),
+				                    Date.MonthName(d, "en-US"),
+				                    Date.Month(d),
+				                    Date.Year(d) * 100 + Date.Month(d)
+				                }
+				            ),
+				            Tbl = #table(
+				                type table [Date_Key = Int64.Type, Calendar_Date = DateTime.Type, Calendar_Year = Int64.Type, Calendar_Quarter = Text.Type, Month_Name = Text.Type, Month_Number = Int64.Type, Year_Month_Int = Int64.Type],
+				                Rows
+				            )
+				        in
+				            Tbl
+				in
+				    Source
+

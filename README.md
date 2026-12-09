@@ -1,4 +1,4 @@
-# Power BI Star-Schema, TMDL & Best-Practice Governance Engine
+﻿# Power BI Star-Schema, TMDL & Best-Practice Governance Engine
 
 **Author:** Samuel Chinwendu Agu | Lead Technical Consultant & Solutions Architect  
 **Format:** Power BI Project (`.pbip`) + Tabular Model Definition Language (`.tmdl`) + Tabular Editor BPA + T-SQL Reconciliation Harness
@@ -22,3 +22,17 @@ This synthetic reference repository demonstrates the source-controlled Power BI 
 * `security/`: Pre-release `EffectiveUserName` RLS/OLS DAX Studio test harness and multi-region bridge design notes.
 * `xmla/reload_single_historical_partition.tmsl.json`: Targeted TMSL payload to reload a single historical partition outside the rolling Incremental Refresh window via XMLA Read/Write.
 * `docs/SYNTHETIC_HANDOVER_RUNBOOK.md`: Operations handover runbook covering schema benchmarks, reconciliation sign-off, XMLA backfills, and known source caveats.
+
+## Wave 1 Verification Artifacts
+
+1. **DAX Studio Reconciliation & Cold-Cache Timings:** Verified $1,420,487.50 Net Invoiced Sales vs $1,409,896.56 Legacy Broken (($10,590.94) VertiPaq skew) and $1,846,633.75 Legacy Upstream Fanout (+30.00% overstatement). Exported results to dax/outputs/item1_dax_studio_results.csv and dax/outputs/item1_dax_studio_results_2.csv.
+   ![DAX Studio Timings](docs/images/item1_dax_studio_timings.png)
+
+2. **Incremental Refresh Policy (Fact_Sales_Lines):** Configured with a 3-year archive window, 30-day rolling refresh window, and complete-days-only enforcement.
+   ![Incremental Refresh Policy](docs/images/item2_incremental_refresh.png)
+
+3. **Executive Reconciliation Audit (Page 1):** Three KPI cards and an expanded Region/Customer matrix reconciling all 3 regions (CA-EAST, US-CENTRAL, US-EAST) and 4 customers to the exact total.
+   ![Reconciliation Audit Matrix](docs/images/item3_reconciliation_matrix.png)
+
+4. **Dynamic Row-Level Security Validation (Page 2):** Tested Regional_Branch_Manager as egional.lead.ca@clientdomain.com, restricting output strictly to CA-EAST (MTL-01 at $388,500.00 and TOR-01 at $665,131.25, totaling $1,053,631.25) while blocking US branches and failing closed for unmatched logins.
+   ![RLS Regional Manager View](docs/images/item4_rls_regional_view.png)

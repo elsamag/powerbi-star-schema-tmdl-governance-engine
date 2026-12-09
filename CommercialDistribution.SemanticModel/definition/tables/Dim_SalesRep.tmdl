@@ -6,24 +6,36 @@ table Dim_SalesRep
 		isHidden
 		isKey
 		isAvailableInMdx: false
+		lineageTag: 7a28c6f7-4443-4718-af95-8ea71fb78a99
 		summarizeBy: none
 		sourceColumn: SalesRep_Key
 
 	column SalesRep_Name
 		dataType: string
+		lineageTag: cd717d40-c603-4e76-adfe-55c78ec3a7b1
 		summarizeBy: none
 		sourceColumn: SalesRep_Name
 
 	column Territory_Group
 		dataType: string
+		lineageTag: d2560f9e-504d-48f5-85e4-0cbb4fc82e4d
 		summarizeBy: none
 		sourceColumn: Territory_Group
 
 	partition Dim_SalesRep_Partition = m
 		mode: import
 		source =
-			let
-			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
-			    rpt_View = Source{[Schema="rpt",Item="vw_dim_salesrep"]}[Data]
-			in
-			    rpt_View
+				let
+				    Source = if DataSourceMode = "SqlServer" then
+				        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_dim_salesrep"]}[Data]
+				    else
+				        #table(
+				            type table [SalesRep_Key = Int64.Type, SalesRep_Name = Text.Type, Territory_Group = Text.Type],
+				            {
+				                {1, "Claire Bouchard", "Canada East"},
+				                {2, "Marcus Vance", "US North-Central"}
+				            }
+				        )
+				in
+				    Source
+

@@ -1,0 +1,9 @@
+role Executive_Margin_Restricted_OLS
+	modelPermission: read
+
+	tablePermission Fact_Sales_Lines
+
+		columnPermission Unit_Standard_Cost = none
+
+	annotation PBI_Id = 535ea41ede894f24913c846932ef784c
+

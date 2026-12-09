@@ -6,26 +6,31 @@ table Dim_Branch
 		isHidden
 		isKey
 		isAvailableInMdx: false
+		lineageTag: dbbbe0e6-1512-4777-b259-0e507df2cdd5
 		summarizeBy: none
 		sourceColumn: Branch_Key
 
 	column Branch_Code
 		dataType: string
+		lineageTag: 3307e7ea-925b-4e4d-9bea-8a715493ed09
 		summarizeBy: none
 		sourceColumn: Branch_Code
 
 	column Branch_Name
 		dataType: string
+		lineageTag: 54230956-0e5a-47be-b5e9-c3775c174f66
 		summarizeBy: none
 		sourceColumn: Branch_Name
 
 	column Region_Code
 		dataType: string
+		lineageTag: eb713b14-451e-4bc9-99fa-a739c3c194a6
 		summarizeBy: none
 		sourceColumn: Region_Code
 
 	column Country_Code
 		dataType: string
+		lineageTag: 64e195d4-5571-4741-a9ee-df6bcc830ade
 		summarizeBy: none
 		sourceColumn: Country_Code
 
@@ -34,14 +39,26 @@ table Dim_Branch
 		dataType: string
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: af194174-a8de-4694-bf8a-46114768e6ad
 		summarizeBy: none
 		sourceColumn: Authorized_UPN_List
 
 	partition Dim_Branch_Partition = m
 		mode: import
 		source =
-			let
-			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
-			    rpt_View = Source{[Schema="rpt",Item="vw_dim_branch"]}[Data]
-			in
-			    rpt_View
+				let
+				    Source = if DataSourceMode = "SqlServer" then
+				        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_dim_branch"]}[Data]
+				    else
+				        #table(
+				            type table [Branch_Key = Int64.Type, Branch_Code = Text.Type, Branch_Name = Text.Type, Region_Code = Text.Type, Country_Code = Text.Type, Authorized_UPN_List = Text.Type],
+				            {
+				                {1, "TOR-01", "Toronto Distribution Hub", "CA-EAST", "CA", "regional.lead.ca@clientdomain.com|vp.ops@clientdomain.com"},
+				                {2, "MTL-01", "Montreal Logistics Center", "CA-EAST", "CA", "regional.lead.ca@clientdomain.com|vp.ops@clientdomain.com"},
+				                {3, "NYC-01", "New York Metro Depot", "US-EAST", "US", "regional.lead.us@clientdomain.com|vp.ops@clientdomain.com"},
+				                {4, "CHI-01", "Chicago Midwest Hub", "US-CENTRAL", "US", "regional.lead.us@clientdomain.com|vp.ops@clientdomain.com"}
+				            }
+				        )
+				in
+				    Source
+

@@ -3,7 +3,6 @@
   "datasetReference": {
     "byPath": {
       "path": "../CommercialDistribution.SemanticModel"
-    },
-    "byConnection": null
+    }
   }
 }

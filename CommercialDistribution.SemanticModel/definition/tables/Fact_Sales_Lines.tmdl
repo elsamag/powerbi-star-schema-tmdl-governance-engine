@@ -1,11 +1,37 @@
 table Fact_Sales_Lines
 	lineageTag: 10000001-0000-0000-0000-000000000001
 
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 3
+		incrementalGranularity: day
+		incrementalPeriods: 30
+		incrementalPeriodsOffset: -1
+		sourceExpression =
+			let
+			    Source = if DataSourceMode = "SqlServer" then
+			        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_fact_sales_lines"]}[Data]
+			    else
+			        #table(
+			            type table [Sales_Line_Key = Int64.Type, Order_Date_Key = Int64.Type, Customer_Key = Int64.Type, Product_Key = Int64.Type, Branch_Key = Int64.Type, SalesRep_Key = Int64.Type, Channel_Key = Int64.Type, Order_Qty = Int64.Type, Unit_Sell_Price = Currency.Type, Unit_Standard_Cost = Currency.Type, Line_Discount_Rate = Currency.Type, Order_UTC = DateTime.Type],
+			            {
+			                {1001, 20260715, 1, 1, 1, 1, 1, 4025, 165.25, 112.00, 0.0000, #datetime(2026, 7, 15, 14, 20, 0)},
+			                {1002, 20260804, 2, 2, 2, 1, 1, 3000, 140.50, 94.50, 0.0000, #datetime(2026, 8, 4, 10, 15, 0)},
+			                {1003, 20260822, 3, 3, 3, 2, 2, 1225, 279.95, 192.00, 0.0000, #datetime(2026, 8, 22, 16, 45, 0)},
+			                {1004, 20260918, 4, 4, 4, 2, 2, 525, 84.35, 56.00, 0.0000, #datetime(2026, 9, 18, 9, 30, 0)}
+			            }
+			        ),
+			    IncrementalWindow = Table.SelectRows(Source, each [Order_UTC] >= RangeStart and [Order_UTC] < RangeEnd)
+			in
+			    IncrementalWindow
+
 	column Sales_Line_Key
 		dataType: int64
 		isHidden
 		isKey
 		isAvailableInMdx: false
+		lineageTag: cfad23b8-ee29-4b98-b137-c0d4a7be56a1
 		summarizeBy: none
 		sourceColumn: Sales_Line_Key
 
@@ -13,6 +39,7 @@ table Fact_Sales_Lines
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: 96db0eb7-e32e-4fcb-a2df-7a38fd9845b0
 		summarizeBy: none
 		sourceColumn: Order_Date_Key
 
@@ -20,6 +47,7 @@ table Fact_Sales_Lines
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: aee222ac-e55c-486d-bc77-cfed49addfea
 		summarizeBy: none
 		sourceColumn: Customer_Key
 
@@ -27,6 +55,7 @@ table Fact_Sales_Lines
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: 0dd0b4f4-8266-4b03-b9fd-7b7000140cda
 		summarizeBy: none
 		sourceColumn: Product_Key
 
@@ -34,6 +63,7 @@ table Fact_Sales_Lines
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: d8ac2891-21c3-43f9-a62f-0e52d27555b7
 		summarizeBy: none
 		sourceColumn: Branch_Key
 
@@ -41,6 +71,7 @@ table Fact_Sales_Lines
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: db3c1f80-4862-4848-858c-c4c9b1d71833
 		summarizeBy: none
 		sourceColumn: SalesRep_Key
 
@@ -48,12 +79,14 @@ table Fact_Sales_Lines
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: 518c7f22-5218-49e8-9a8b-1f3a7df01334
 		summarizeBy: none
 		sourceColumn: Channel_Key
 
 	column Order_Qty
 		dataType: int64
 		isHidden
+		lineageTag: 8a391c7c-bc79-4653-bedd-af9a8eb7943e
 		summarizeBy: none
 		sourceColumn: Order_Qty
 
@@ -61,6 +94,7 @@ table Fact_Sales_Lines
 		dataType: decimal
 		isHidden
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 6ec70efc-a404-4208-9286-437413da2ab6
 		summarizeBy: none
 		sourceColumn: Unit_Sell_Price
 
@@ -68,6 +102,7 @@ table Fact_Sales_Lines
 		dataType: decimal
 		isHidden
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 023475ab-06d6-4d22-875d-46762309490e
 		summarizeBy: none
 		sourceColumn: Unit_Standard_Cost
 
@@ -75,6 +110,7 @@ table Fact_Sales_Lines
 		dataType: decimal
 		isHidden
 		formatString: 0.00%
+		lineageTag: f72155c9-8134-4297-8673-683596ac76d4
 		summarizeBy: none
 		sourceColumn: Line_Discount_Rate
 
@@ -82,15 +118,27 @@ table Fact_Sales_Lines
 		dataType: dateTime
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: 9b0a979f-02f7-438d-b999-4a3b088ea62b
 		summarizeBy: none
 		sourceColumn: Order_UTC
 
 	partition Fact_Sales_Lines_Partition = m
 		mode: import
 		source =
-			let
-			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
-			    rpt_View = Source{[Schema="rpt",Item="vw_fact_sales_lines"]}[Data],
-			    IncrementalWindow = Table.SelectRows(rpt_View, each [Order_UTC] >= RangeStart and [Order_UTC] < RangeEnd)
-			in
-			    IncrementalWindow
+				let
+				    Source = if DataSourceMode = "SqlServer" then
+				        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_fact_sales_lines"]}[Data]
+				    else
+				        #table(
+				            type table [Sales_Line_Key = Int64.Type, Order_Date_Key = Int64.Type, Customer_Key = Int64.Type, Product_Key = Int64.Type, Branch_Key = Int64.Type, SalesRep_Key = Int64.Type, Channel_Key = Int64.Type, Order_Qty = Int64.Type, Unit_Sell_Price = Currency.Type, Unit_Standard_Cost = Currency.Type, Line_Discount_Rate = Currency.Type, Order_UTC = DateTime.Type],
+				            {
+				                {1001, 20260715, 1, 1, 1, 1, 1, 4025, 165.25, 112.00, 0.0000, #datetime(2026, 7, 15, 14, 20, 0)},
+				                {1002, 20260804, 2, 2, 2, 1, 1, 3000, 140.50, 94.50, 0.0000, #datetime(2026, 8, 4, 10, 15, 0)},
+				                {1003, 20260822, 3, 3, 3, 2, 2, 1225, 279.95, 192.00, 0.0000, #datetime(2026, 8, 22, 16, 45, 0)},
+				                {1004, 20260918, 4, 4, 4, 2, 2, 525, 84.35, 56.00, 0.0000, #datetime(2026, 9, 18, 9, 30, 0)}
+				            }
+				        ),
+				    IncrementalWindow = Table.SelectRows(Source, each [Order_UTC] >= RangeStart and [Order_UTC] < RangeEnd)
+				in
+				    IncrementalWindow
+

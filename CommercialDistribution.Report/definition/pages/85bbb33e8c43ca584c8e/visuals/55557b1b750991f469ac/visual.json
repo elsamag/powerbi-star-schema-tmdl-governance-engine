@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "55557b1b750991f469ac",
+  "position": {
+    "x": 11.929582326544702,
+    "y": 582.16361753538149,
+    "z": 2000,
+    "height": 424.69313082499139,
+    "width": 1495.9696237487055,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Branch"
+                    }
+                  },
+                  "Property": "Region_Code"
+                }
+              },
+              "queryRef": "Dim_Branch.Region_Code",
+              "nativeQueryRef": "Region_Code",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Customer"
+                    }
+                  },
+                  "Property": "Customer_Name"
+                }
+              },
+              "queryRef": "Dim_Customer.Customer_Name",
+              "nativeQueryRef": "Customer_Name",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Net Invoiced Sales"
+                }
+              },
+              "queryRef": "_Measures.Net Invoiced Sales",
+              "nativeQueryRef": "Net Invoiced Sales"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Legacy Upstream Overstatement %"
+                }
+              },
+              "queryRef": "_Measures.Legacy Upstream Overstatement %",
+              "nativeQueryRef": "Legacy Upstream Overstatement %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Legacy VertiPaq Skew $"
+                }
+              },
+              "queryRef": "_Measures.Legacy VertiPaq Skew $",
+              "nativeQueryRef": "Legacy VertiPaq Skew $"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Net Invoiced Sales (Legacy Broken)"
+                }
+              },
+              "queryRef": "_Measures.Net Invoiced Sales (Legacy Broken)",
+              "nativeQueryRef": "Net Invoiced Sales (Legacy Broken)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Net Invoiced Sales (Legacy Upstream Fanout)"
+                }
+              },
+              "queryRef": "_Measures.Net Invoiced Sales (Legacy Upstream Fanout)",
+              "nativeQueryRef": "Net Invoiced Sales (Legacy Upstream Fanout)"
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "Dim_Branch.Region_Code"
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Dim_Customer.Customer_Name"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {}
+      }
+    ],
+    "drillFilterOtherVisuals": true
+  }
+}

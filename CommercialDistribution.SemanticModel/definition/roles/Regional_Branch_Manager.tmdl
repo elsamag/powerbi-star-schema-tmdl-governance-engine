@@ -1,0 +1,11 @@
+role Regional_Branch_Manager
+	modelPermission: read
+
+	tablePermission Dim_Branch =
+			CONTAINSSTRING (
+			    "|" & LOWER ( Dim_Branch[Authorized_UPN_List] ) & "|",
+			    "|" & LOWER ( USERPRINCIPALNAME () ) & "|"
+			)
+
+	annotation PBI_Id = a61c16970a7f477aa9ceb10b6613e3cc
+

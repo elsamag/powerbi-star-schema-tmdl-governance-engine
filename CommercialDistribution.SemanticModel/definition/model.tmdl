@@ -7,7 +7,10 @@ model Model
 		returnErrorValuesAsNull
 
 annotation __PBI_TimeIntelligenceEnabled = 0
-annotation PBI_QueryOrder = ["SqlServerHost","SqlDatabaseName","RangeStart","RangeEnd","Dim_Date","Dim_Customer","Dim_Product","Dim_Branch","Dim_SalesRep","Dim_Channel","Fact_Sales_Lines","Fact_Returns","_Measures"]
+
+annotation PBI_QueryOrder = ["DataSourceMode","SqlServerHost","SqlDatabaseName","RangeStart","RangeEnd","Dim_Date","Dim_Customer","Dim_Product","Dim_Branch","Dim_SalesRep","Dim_Channel","Fact_Sales_Lines","Fact_Returns","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table Dim_Date
 ref table Dim_Customer
@@ -21,3 +24,4 @@ ref table _Measures
 
 ref role Regional_Branch_Manager
 ref role Executive_Margin_Restricted_OLS
+

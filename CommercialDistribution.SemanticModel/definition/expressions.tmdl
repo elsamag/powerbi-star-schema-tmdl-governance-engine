@@ -1,9 +1,28 @@
+/// Switch between "SyntheticSeed" (self-contained local Power BI Desktop & DAX Studio verification) and "SqlServer" (production rpt.* SQL views)
+expression DataSourceMode = "SyntheticSeed" meta [IsParameterQuery=true, List={"SyntheticSeed", "SqlServer"}, DefaultValue="SyntheticSeed", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8400582c-6bae-4bb7-b72a-3734d4064289
+
+	annotation PBI_ResultType = Text
+
 expression SqlServerHost = "syn-commercial-dist-prod.database.windows.net" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 355f6883-14fc-4092-8013-cce0b37b6749
+
+	annotation PBI_ResultType = Text
 
 expression SqlDatabaseName = "dw_commercial_distribution" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e2126fb7-de34-46b4-af08-033a173ce03b
 
-/// Incremental Refresh lower bound (inclusive: >= RangeStart)
-expression RangeStart = #datetime(2026, 9, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
 
-/// Incremental Refresh upper bound (exclusive: < RangeEnd)
+/// Incremental Refresh lower bound (inclusive: >= RangeStart). Default local window covers full Q3 2026 seed.
+expression RangeStart = #datetime(2026, 7, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 80e17970-55ba-4c81-9eca-b36efe632608
+
+	annotation PBI_ResultType = DateTime
+
+/// Incremental Refresh upper bound (exclusive: < RangeEnd). Half-open boundary prevents midnight duplication.
 expression RangeEnd = #datetime(2026, 10, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 4fe68350-861e-4407-adb5-4aaff51f4b21
+
+	annotation PBI_ResultType = DateTime
+

@@ -6,34 +6,50 @@ table Dim_Customer
 		isHidden
 		isKey
 		isAvailableInMdx: false
+		lineageTag: eeee9b8f-188b-4c3d-af0a-1c96231d24fc
 		summarizeBy: none
 		sourceColumn: Customer_Key
 
 	column Customer_Natural_Code
 		dataType: string
+		lineageTag: bc7a82de-990f-4661-94ec-66bc412ba06c
 		summarizeBy: none
 		sourceColumn: Customer_Natural_Code
 
 	column Customer_Name
 		dataType: string
+		lineageTag: 61e97d01-91f0-4c59-ac24-8a23beae1ac8
 		summarizeBy: none
 		sourceColumn: Customer_Name
 
 	column Account_Segment
 		dataType: string
+		lineageTag: 07ea0100-10a5-4939-b163-32c79d85fee8
 		summarizeBy: none
 		sourceColumn: Account_Segment
 
 	column Credit_Tier
 		dataType: string
+		lineageTag: 250176da-ba8c-4dd3-922d-e15a3517c1e3
 		summarizeBy: none
 		sourceColumn: Credit_Tier
 
 	partition Dim_Customer_Partition = m
 		mode: import
 		source =
-			let
-			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
-			    rpt_View = Source{[Schema="rpt",Item="vw_dim_customer"]}[Data]
-			in
-			    rpt_View
+				let
+				    Source = if DataSourceMode = "SqlServer" then
+				        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_dim_customer"]}[Data]
+				    else
+				        #table(
+				            type table [Customer_Key = Int64.Type, Customer_Natural_Code = Text.Type, Customer_Name = Text.Type, Account_Segment = Text.Type, Credit_Tier = Text.Type],
+				            {
+				                {1, "CUST-101", "Apex Industrial Supply", "Enterprise", "Tier 1"},
+				                {2, "CUST-102", "Great Lakes Mechanical", "Mid-Market", "Tier 1"},
+				                {3, "CUST-103", "NorthStar Controls Inc.", "Enterprise", "Tier 2"},
+				                {4, "CUST-104", "Tri-County Electrical", "Commercial", "Tier 2"}
+				            }
+				        )
+				in
+				    Source
+

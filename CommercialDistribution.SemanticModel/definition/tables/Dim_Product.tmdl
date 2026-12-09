@@ -6,29 +6,44 @@ table Dim_Product
 		isHidden
 		isKey
 		isAvailableInMdx: false
+		lineageTag: fd4cd181-3c8c-44e4-b0c7-e9e9dd8e8f77
 		summarizeBy: none
 		sourceColumn: Product_Key
 
 	column SKU_Code
 		dataType: string
+		lineageTag: fe1a4813-cae1-49af-a9a8-f7e860a31a69
 		summarizeBy: none
 		sourceColumn: SKU_Code
 
 	column Product_Name
 		dataType: string
+		lineageTag: fd40a470-8c65-42f4-8662-2a2bacaef3dc
 		summarizeBy: none
 		sourceColumn: Product_Name
 
 	column Product_Category
 		dataType: string
+		lineageTag: 24300d83-452c-4989-8900-9fa4461000d2
 		summarizeBy: none
 		sourceColumn: Product_Category
 
 	partition Dim_Product_Partition = m
 		mode: import
 		source =
-			let
-			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
-			    rpt_View = Source{[Schema="rpt",Item="vw_dim_product"]}[Data]
-			in
-			    rpt_View
+				let
+				    Source = if DataSourceMode = "SqlServer" then
+				        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_dim_product"]}[Data]
+				    else
+				        #table(
+				            type table [Product_Key = Int64.Type, SKU_Code = Text.Type, Product_Name = Text.Type, Product_Category = Text.Type],
+				            {
+				                {1, "IND-VLV-400", "High-Pressure Control Valve", "Fluid Controls"},
+				                {2, "IND-PMP-210", "Centrifugal Transfer Pump", "Mechanical Systems"},
+				                {3, "IND-PLC-900", "Modular PLC Drive Unit", "Automation Controls"},
+				                {4, "IND-BRK-115", "Three-Phase Circuit Breaker", "Electrical Components"}
+				            }
+				        )
+				in
+				    Source
+

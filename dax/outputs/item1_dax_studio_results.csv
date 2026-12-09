@@ -1,0 +1,5 @@
+Region_Code,Branch_Code,Customer_Name,Gross_Invoiced_USD,Credit_Returns_USD,True_SUMX_Net_USD,Legacy_VertiPaq_DAX_USD,Legacy_Upstream_Fanout_USD,Upstream_Overstatement_Pct
+"CA-EAST","MTL-01","Great Lakes Mechanical",421500,33000,388500,388500,388500,0
+"CA-EAST","TOR-01","Apex Industrial Supply",665131.25,,665131.25,665131.25,665131.25,0
+"US-CENTRAL","CHI-01","Tri-County Electrical",44283.75,20366.25,23917.5,23917.5,23917.5,0
+"US-EAST","NYC-01","NorthStar Controls Inc.",342938.75,,342938.75,342938.75,685877.5,1

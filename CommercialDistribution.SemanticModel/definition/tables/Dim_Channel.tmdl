@@ -6,24 +6,36 @@ table Dim_Channel
 		isHidden
 		isKey
 		isAvailableInMdx: false
+		lineageTag: 2720403d-e8d7-4f62-8ef1-d9a173af0f0e
 		summarizeBy: none
 		sourceColumn: Channel_Key
 
 	column Channel_Name
 		dataType: string
+		lineageTag: a4d154a9-53f4-4872-832d-01c1946a7faf
 		summarizeBy: none
 		sourceColumn: Channel_Name
 
 	column Fulfillment_Mode
 		dataType: string
+		lineageTag: 1dceb988-434b-47aa-a24c-74fd1b416e7e
 		summarizeBy: none
 		sourceColumn: Fulfillment_Mode
 
 	partition Dim_Channel_Partition = m
 		mode: import
 		source =
-			let
-			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
-			    rpt_View = Source{[Schema="rpt",Item="vw_dim_channel"]}[Data]
-			in
-			    rpt_View
+				let
+				    Source = if DataSourceMode = "SqlServer" then
+				        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_dim_channel"]}[Data]
+				    else
+				        #table(
+				            type table [Channel_Key = Int64.Type, Channel_Name = Text.Type, Fulfillment_Mode = Text.Type],
+				            {
+				                {1, "Direct B2B Account", "Warehouse Dispatch"},
+				                {2, "Partner Distributor", "Regional Cross-Dock"}
+				            }
+				        )
+				in
+				    Source
+

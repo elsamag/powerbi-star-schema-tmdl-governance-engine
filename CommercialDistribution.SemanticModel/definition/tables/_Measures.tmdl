@@ -3,99 +3,172 @@ table _Measures
 
 	/// Explicit row-level iterator over Fact_Sales_Lines before discounts and credit memos.
 	measure 'Gross Invoiced Sales' =
-		SUMX (
-		    Fact_Sales_Lines,
-		    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Sell_Price]
-		)
+			SUMX (
+			    Fact_Sales_Lines,
+			    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Sell_Price]
+			)
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: 01 Revenue
+		lineageTag: bb28f388-3b32-4fd2-954c-62488bb8b203
 
 	/// Explicit row-level discount value preventing non-additive rate averaging errors.
 	measure 'Line Discount Amount' =
-		SUMX (
-		    Fact_Sales_Lines,
-		    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Sell_Price] * Fact_Sales_Lines[Line_Discount_Rate]
-		)
+			SUMX (
+			    Fact_Sales_Lines,
+			    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Sell_Price] * Fact_Sales_Lines[Line_Discount_Rate]
+			)
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: 01 Revenue
+		lineageTag: 9fb368db-e662-4944-b67d-8c865d37f434
 
 	/// Total credit memo refunds evaluated at line grain over Fact_Returns.
 	measure 'Credit Memo Returns' =
-		SUMX (
-		    Fact_Returns,
-		    Fact_Returns[Return_Qty] * Fact_Returns[Unit_Refund_Price]
-		)
+			SUMX (
+			    Fact_Returns,
+			    Fact_Returns[Return_Qty] * Fact_Returns[Unit_Refund_Price]
+			)
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: 01 Revenue
+		lineageTag: d3df31e2-881b-4427-99a9-6fbc7dfab600
 
 	/// Reconciled Net Invoiced Sales matching upstream SQL control total ($1,420,487.50 Q3 check; $0.00 variance).
 	measure 'Net Invoiced Sales' =
-		VAR SalesAfterDiscount =
-		    SUMX (
-		        Fact_Sales_Lines,
-		        Fact_Sales_Lines[Order_Qty]
-		            * Fact_Sales_Lines[Unit_Sell_Price]
-		            * ( 1 - Fact_Sales_Lines[Line_Discount_Rate] )
-		    )
-		VAR CreditReturns = [Credit Memo Returns]
-		RETURN
-		    SalesAfterDiscount - CreditReturns
+			VAR SalesAfterDiscount =
+			    SUMX (
+			        Fact_Sales_Lines,
+			        Fact_Sales_Lines[Order_Qty]
+			            * Fact_Sales_Lines[Unit_Sell_Price]
+			            * ( 1 - Fact_Sales_Lines[Line_Discount_Rate] )
+			    )
+			VAR CreditReturns = [Credit Memo Returns]
+			RETURN
+			    SalesAfterDiscount - CreditReturns
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: 01 Revenue
+		lineageTag: bd490ecd-a732-4df3-b086-4a529ff05ef3
 
 	/// Total standard COGS evaluated at invoice line grain; protected by OLS for non-finance audiences.
 	measure 'Standard Cost Amount' =
-		SUMX (
-		    Fact_Sales_Lines,
-		    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Standard_Cost]
-		)
+			SUMX (
+			    Fact_Sales_Lines,
+			    Fact_Sales_Lines[Order_Qty] * Fact_Sales_Lines[Unit_Standard_Cost]
+			)
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: 02 Margin (OLS Restricted)
+		lineageTag: f5a7ba73-6d65-4f61-b09e-59972081d263
 
 	/// Gross Margin Dollars; inherits OLS restriction from Unit_Standard_Cost.
-	measure 'Gross Margin $' =
-		[Net Invoiced Sales] - [Standard Cost Amount]
+	measure 'Gross Margin $' = [Net Invoiced Sales] - [Standard Cost Amount]
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: 02 Margin (OLS Restricted)
+		lineageTag: 839c707d-6263-4107-b9f4-761929627aa7
 
 	/// Safe DIVIDE ratio for Net Margin Percentage.
-	measure 'Net Margin %' =
-		DIVIDE ( [Gross Margin $], [Net Invoiced Sales] )
+	measure 'Net Margin %' = DIVIDE ( [Gross Margin $], [Net Invoiced Sales] )
 		formatString: 0.00%
 		displayFolder: 02 Margin (OLS Restricted)
+		lineageTag: 2cefe278-bbed-40d0-9053-129fb7ea20fa
 
 	/// Prior-year Net Invoiced Sales using marked Dim_Date calendar table.
 	measure 'Net Invoiced Sales PY' =
-		CALCULATE (
-		    [Net Invoiced Sales],
-		    SAMEPERIODLASTYEAR ( Dim_Date[Calendar_Date] )
-		)
+			CALCULATE (
+			    [Net Invoiced Sales],
+			    SAMEPERIODLASTYEAR ( Dim_Date[Calendar_Date] )
+			)
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		displayFolder: 03 Time Intelligence
+		lineageTag: 720d0777-f234-4aca-b0f9-4a76e7aa0d55
 
 	/// Year-over-Year Net Invoiced Sales percentage variance.
 	measure 'YoY Net Sales Variance %' =
-		VAR CurrentSales = [Net Invoiced Sales]
-		VAR PriorSales = [Net Invoiced Sales PY]
-		RETURN
-		    IF (
-		        NOT ISBLANK ( CurrentSales ) && NOT ISBLANK ( PriorSales ),
-		        DIVIDE ( CurrentSales - PriorSales, PriorSales )
-		    )
+			VAR CurrentSales = [Net Invoiced Sales]
+			VAR PriorSales = [Net Invoiced Sales PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CurrentSales ) && NOT ISBLANK ( PriorSales ),
+			        DIVIDE ( CurrentSales - PriorSales, PriorSales )
+			    )
 		formatString: +0.00%;-0.00%;0.00%
 		displayFolder: 03 Time Intelligence
+		lineageTag: 04b18211-6b8f-4752-a349-fd0cde9b186d
+
+	/// AUDIT DEMO ONLY (flagged intentionally by BPA EIS_CUSTOM_DAX_003): Legacy SUM * AVERAGE evaluated inside VertiPaq on the clean 4-row seed ($1,409,896.56 Grand Total, -$10,590.94 vs true SUMX).
+	measure 'Net Invoiced Sales (Legacy Broken)' =
+			(
+			    SUM ( Fact_Sales_Lines[Order_Qty] )
+			        * AVERAGE ( Fact_Sales_Lines[Unit_Sell_Price] )
+			        * ( 1 - AVERAGE ( Fact_Sales_Lines[Line_Discount_Rate] ) )
+			)
+			    - (
+			        SUM ( Fact_Returns[Return_Qty] )
+			            * AVERAGE ( Fact_Returns[Unit_Refund_Price] )
+			    )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 99 Audit Comparison (Item 1 Demo)
+		lineageTag: 1a9ab1fc-a54d-4d44-a152-b726e7da7710
+
+	/// Dollar variance caused solely by VertiPaq non-additive SUM * AVERAGE algebra without upstream row fan-out (-$10,590.94 at Grand Total).
+	measure 'Legacy VertiPaq Skew $' = [Net Invoiced Sales (Legacy Broken)] - [Net Invoiced Sales]
+		formatString: +\$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 99 Audit Comparison (Item 1 Demo)
+		lineageTag: 69686309-8ee9-45eb-aa12-3f9dc0726a23
+
+	/// AUDIT DEMO ONLY: Reproduces legacy upstream SQL/Power Query Merge fan-out (duplicating CUST-103 NorthStar row prior to VertiPaq load) combined with SUM * AVERAGE ($1,846,633.75 Grand Total, +$426,146.25 / +30.00%).
+	measure 'Net Invoiced Sales (Legacy Upstream Fanout)' =
+			VAR FannedQty =
+			    SUM ( Fact_Sales_Lines[Order_Qty] )
+			        + CALCULATE (
+			            SUM ( Fact_Sales_Lines[Order_Qty] ),
+			            KEEPFILTERS ( Fact_Sales_Lines[Customer_Key] = 3 )
+			        )
+			VAR FannedPriceSum =
+			    SUMX (
+			        Fact_Sales_Lines,
+			        Fact_Sales_Lines[Unit_Sell_Price] * ( 1 - Fact_Sales_Lines[Line_Discount_Rate] )
+			    )
+			        + CALCULATE (
+			            SUMX (
+			                Fact_Sales_Lines,
+			                Fact_Sales_Lines[Unit_Sell_Price] * ( 1 - Fact_Sales_Lines[Line_Discount_Rate] )
+			            ),
+			            KEEPFILTERS ( Fact_Sales_Lines[Customer_Key] = 3 )
+			        )
+			VAR FannedRowCount =
+			    COUNTROWS ( Fact_Sales_Lines )
+			        + CALCULATE (
+			            COUNTROWS ( Fact_Sales_Lines ),
+			            KEEPFILTERS ( Fact_Sales_Lines[Customer_Key] = 3 )
+			        )
+			VAR FannedGross = FannedQty * DIVIDE ( FannedPriceSum, FannedRowCount )
+			RETURN
+			    FannedGross - [Credit Memo Returns]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 99 Audit Comparison (Item 1 Demo)
+		lineageTag: 7cec4520-9844-4644-a461-87df11fa8999
+
+	/// Percentage overstatement reproduced by the legacy upstream CRM merge fan-out + SUM * AVERAGE pattern (+30.00% at Grand Total).
+	measure 'Legacy Upstream Overstatement %' =
+			DIVIDE (
+			    [Net Invoiced Sales (Legacy Upstream Fanout)] - [Net Invoiced Sales],
+			    [Net Invoiced Sales]
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 99 Audit Comparison (Item 1 Demo)
+		lineageTag: b7ac16e9-dd6a-4050-94dc-f3805870567d
 
 	column Anchor_Col
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: 60295717-c8eb-42fd-ac1d-f578a0068ba9
 		summarizeBy: none
 		sourceColumn: Anchor_Col
 
 	partition _Measures_Partition = m
 		mode: import
 		source =
-			let
-			    Source = #table(type table [Anchor_Col = Int64.Type], {{1}})
-			in
-			    Source
+				let
+				    Source = #table(type table [Anchor_Col = Int64.Type], {{1}})
+				in
+				    Source
+

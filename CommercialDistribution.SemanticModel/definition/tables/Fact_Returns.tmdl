@@ -1,11 +1,35 @@
 table Fact_Returns
 	lineageTag: 10000002-0000-0000-0000-000000000002
 
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 3
+		incrementalGranularity: day
+		incrementalPeriods: 30
+		incrementalPeriodsOffset: -1
+		sourceExpression =
+			let
+			    Source = if DataSourceMode = "SqlServer" then
+			        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_fact_returns"]}[Data]
+			    else
+			        #table(
+			            type table [Return_Line_Key = Int64.Type, Return_Date_Key = Int64.Type, Customer_Key = Int64.Type, Product_Key = Int64.Type, Branch_Key = Int64.Type, Channel_Key = Int64.Type, Return_Qty = Int64.Type, Unit_Refund_Price = Currency.Type, Return_UTC = DateTime.Type],
+			            {
+			                {501, 20260829, 2, 2, 2, 1, 200, 165.00, #datetime(2026, 8, 29, 11, 0, 0)},
+			                {502, 20260925, 4, 4, 4, 2, 75, 271.55, #datetime(2026, 9, 25, 15, 10, 0)}
+			            }
+			        ),
+			    IncrementalWindow = Table.SelectRows(Source, each [Return_UTC] >= RangeStart and [Return_UTC] < RangeEnd)
+			in
+			    IncrementalWindow
+
 	column Return_Line_Key
 		dataType: int64
 		isHidden
 		isKey
 		isAvailableInMdx: false
+		lineageTag: 5d6a3e76-6baa-4caa-8487-4910460d6040
 		summarizeBy: none
 		sourceColumn: Return_Line_Key
 
@@ -13,6 +37,7 @@ table Fact_Returns
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: c83bb032-3bd7-4846-b92f-6851182bccaa
 		summarizeBy: none
 		sourceColumn: Return_Date_Key
 
@@ -20,6 +45,7 @@ table Fact_Returns
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: 64f5318a-a92c-496b-8c3a-78ad7c8cd1ec
 		summarizeBy: none
 		sourceColumn: Customer_Key
 
@@ -27,6 +53,7 @@ table Fact_Returns
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: 5b37d877-1518-409b-aa43-2df42fe29dd5
 		summarizeBy: none
 		sourceColumn: Product_Key
 
@@ -34,6 +61,7 @@ table Fact_Returns
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: 45df2e03-6169-4130-8168-40e8f5558c2b
 		summarizeBy: none
 		sourceColumn: Branch_Key
 
@@ -41,12 +69,14 @@ table Fact_Returns
 		dataType: int64
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: af0341ef-5d51-4323-8b8d-8458c5a6702a
 		summarizeBy: none
 		sourceColumn: Channel_Key
 
 	column Return_Qty
 		dataType: int64
 		isHidden
+		lineageTag: f5c23035-3b5f-4032-adfc-326fa2132960
 		summarizeBy: none
 		sourceColumn: Return_Qty
 
@@ -54,6 +84,7 @@ table Fact_Returns
 		dataType: decimal
 		isHidden
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 97c72d5e-8ce1-4b53-a3f7-935b486618f4
 		summarizeBy: none
 		sourceColumn: Unit_Refund_Price
 
@@ -61,15 +92,25 @@ table Fact_Returns
 		dataType: dateTime
 		isHidden
 		isAvailableInMdx: false
+		lineageTag: ad23bf3a-8b3f-4cc0-b607-dc49ed5fa9df
 		summarizeBy: none
 		sourceColumn: Return_UTC
 
 	partition Fact_Returns_Partition = m
 		mode: import
 		source =
-			let
-			    Source = Sql.Database(SqlServerHost, SqlDatabaseName),
-			    rpt_View = Source{[Schema="rpt",Item="vw_fact_returns"]}[Data],
-			    IncrementalWindow = Table.SelectRows(rpt_View, each [Return_UTC] >= RangeStart and [Return_UTC] < RangeEnd)
-			in
-			    IncrementalWindow
+				let
+				    Source = if DataSourceMode = "SqlServer" then
+				        Sql.Database(SqlServerHost, SqlDatabaseName){[Schema="rpt",Item="vw_fact_returns"]}[Data]
+				    else
+				        #table(
+				            type table [Return_Line_Key = Int64.Type, Return_Date_Key = Int64.Type, Customer_Key = Int64.Type, Product_Key = Int64.Type, Branch_Key = Int64.Type, Channel_Key = Int64.Type, Return_Qty = Int64.Type, Unit_Refund_Price = Currency.Type, Return_UTC = DateTime.Type],
+				            {
+				                {501, 20260829, 2, 2, 2, 1, 200, 165.00, #datetime(2026, 8, 29, 11, 0, 0)},
+				                {502, 20260925, 4, 4, 4, 2, 75, 271.55, #datetime(2026, 9, 25, 15, 10, 0)}
+				            }
+				        ),
+				    IncrementalWindow = Table.SelectRows(Source, each [Return_UTC] >= RangeStart and [Return_UTC] < RangeEnd)
+				in
+				    IncrementalWindow
+
