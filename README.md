@@ -36,3 +36,22 @@ This synthetic reference repository demonstrates the source-controlled Power BI 
 
 4. **Dynamic Row-Level Security Validation (Page 2):** Tested Regional_Branch_Manager as egional.lead.ca@clientdomain.com, restricting output strictly to CA-EAST (MTL-01 at $388,500.00 and TOR-01 at $665,131.25, totaling $1,053,631.25) while blocking US branches and failing closed for unmatched logins.
    ![RLS Regional Manager View](docs/images/item4_rls_regional_view.png)
+
+---
+
+## Wave 2 Engineering Proofs (Databricks Cost Attribution, Fabric Direct Lake F2 Notes & 500K Local Experiment)
+
+Added December 10, 2026 to extend the repository with upstream cloud compute cost attribution, Fabric F2 Direct Lake operational diagnostics, and a standalone `500,000`-row reproducible scaling benchmark:
+
+1. **Databricks SQL Warehouse Cost Audit & Power BI Service Principal Attribution (`sql/databricks_powerbi_cost_audit.sql`):** Four runnable Unity Catalog System Table queries (`system.query.history`, `system.billing.usage`, and SCD Type-2 `system.billing.list_prices`) isolating Power BI refresh SPN scan bottlenecks (`SELECT *` / broken folding), exact warehouse DBU and list/net USD ground truth, hourly `total_task_duration_ms`-weighted proportional DBU/USD cost allocation Before vs. After refactor (with explicit billing caveats on no `statement_id` foreign key, `system.billing.attributed_cost` cross-check, list vs. EA rates, and Pro/Classic vs. Serverless uptime), and unattributed idle-hour reconciliation.
+2. **Fabric Direct Lake on F2 (`24.8M`-Row Lab) Architecture & Diagnostic Runbook (`docs/DIRECT_LAKE_F2_TELEMETRY_NOTES.md`):** Explicit practitioner candor scoping (controlled synthetic lab architecture and client diagnostic kit; zero fabricated live screenshots), verified F2 SKU guardrails (`300M` rows/table, `1,000` Parquet files, `1,000` row groups, `10 GB` on-disk, `3 GB` resident memory eviction threshold), cold-start vs. Query 1 transcoding vs. warm Query 2 mechanics, reframing-during-load snapshot isolation and compaction order (`OPTIMIZE VORDER` before deterministic framing), plus runnable `TABLETRAITS()`, `$SYSTEM.DISCOVER_STORAGE_TABLE_COLUMN_SEGMENTS`, and `DirectLakeBehavior = DirectLakeOnly` checks.
+3. **Follow-Up Experiment 01: 500K-Row VertiPaq Pruning & Cold-Cache DAX Pushdown (`experiments/exp01_vertipaq_and_fe_pushdown/EXP01_RESULTS.md`):**
+   * **Part A (VertiPaq Memory):** Pruning `Row_Audit_GUID` (`25.93 MiB`) and `Raw_Event_Timestamp` (`25.08 MiB`) cut `500,000`-row fact-table memory from **`52.52 MiB` down to `1.50 MiB` (`-97.14%`, `34.92x` smaller)** and total model memory to **`1.60 MiB`**.
+   * **Part B (Cold-Cache DAX Studio Server Timings, `0.0%` SE Cache Both Runs):** Refactoring `FILTER(Fact, RELATED(...))` into direct `KEEPFILTERS` predicates cut cold-cache latency from **`60 ms` (`44 ms` FE, `16 ms` SE, `2` scans, `726` datacache rows / `9 KB`)** down to **`7 ms` (`3 ms` FE, `4 ms` SE, `1` scan, `11` datacache rows / `1 KB`)**, an **`88.33%` total speedup (`8.57x` faster)** and **`93.18%` Formula Engine drop**, verified at **`$0.00` variance** across all 8 categories against the exact Python control truth (**`$161,166,746.25`**).
+
+![Experiment 01 Bloated VertiPaq Breakdown](docs/images/exp01_vertipaq_bloated.png)
+![Experiment 01 Clean VertiPaq Summary](docs/images/exp01_vertipaq_clean_summary.png)
+![Experiment 01 Variant A Cold Timings](docs/images/exp01_dax_variant_a_cold.png)
+![Experiment 01 Variant B Cold Timings](docs/images/exp01_dax_variant_b_cold.png)
+![Experiment 01 Parity Verification Gate](docs/images/exp01_dax_parity_gate.png)
+

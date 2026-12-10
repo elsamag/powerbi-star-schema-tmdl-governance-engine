@@ -1,0 +1,101 @@
+/* ============================================================================
+   File:        experiments/exp01_vertipaq_and_fe_pushdown/exp01_dax_studio_benchmark.dax
+   Author:      Samuel Chinwendu Agu
+   Purpose:     MJ Insight Round-3 Item 6: DAX Studio Cold-Cache Benchmark
+                Run each block separately with Server Timings ON and
+                Clear on Run ON (SE Cache = 0 / 0.0%).
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   VARIANT A (ANTI-PATTERN): Fact-Table FILTER() + RELATED() Row Iteration
+   Forces Formula Engine overhead and dual Storage Engine scans (726 rows, 9 KB).
+   ---------------------------------------------------------------------------- */
+DEFINE
+    MEASURE Fact_Sales_Lines_500k_Clean[Net Sales Base] =
+        SUMX(
+            Fact_Sales_Lines_500k_Clean,
+            Fact_Sales_Lines_500k_Clean[Qty] * Fact_Sales_Lines_500k_Clean[Unit_Price]
+        )
+
+    MEASURE Fact_Sales_Lines_500k_Clean[CA_East_Bulk_AntiPattern] =
+        CALCULATE(
+            [Net Sales Base],
+            FILTER(
+                Fact_Sales_Lines_500k_Clean,
+                RELATED(Dim_Branch_Scale[Region_Code]) = "CA-EAST"
+                    && Fact_Sales_Lines_500k_Clean[Line_Type] = "INVOICE"
+                    && Fact_Sales_Lines_500k_Clean[Qty] >= 10
+            )
+        )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Dim_Product_Scale[Category],
+    "CA_East_Bulk_Sales", [CA_East_Bulk_AntiPattern]
+)
+ORDER BY Dim_Product_Scale[Category]
+
+
+/* ----------------------------------------------------------------------------
+   VARIANT B (REFACTORED): Direct Dimension + Column Predicates (KEEPFILTERS)
+   Pushes predicates into a single VertiPaq Storage Engine scan (11 rows, 1 KB),
+   achieving an 88.33% cold-cache runtime reduction with $0.00 variance.
+   ---------------------------------------------------------------------------- */
+DEFINE
+    MEASURE Fact_Sales_Lines_500k_Clean[Net Sales Base] =
+        SUMX(
+            Fact_Sales_Lines_500k_Clean,
+            Fact_Sales_Lines_500k_Clean[Qty] * Fact_Sales_Lines_500k_Clean[Unit_Price]
+        )
+
+    MEASURE Fact_Sales_Lines_500k_Clean[CA_East_Bulk_Refactored] =
+        CALCULATE(
+            [Net Sales Base],
+            KEEPFILTERS(Dim_Branch_Scale[Region_Code] = "CA-EAST"),
+            KEEPFILTERS(Fact_Sales_Lines_500k_Clean[Line_Type] = "INVOICE"),
+            KEEPFILTERS(Fact_Sales_Lines_500k_Clean[Qty] >= 10)
+        )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Dim_Product_Scale[Category],
+    "CA_East_Bulk_Sales", [CA_East_Bulk_Refactored]
+)
+ORDER BY Dim_Product_Scale[Category]
+
+
+/* ----------------------------------------------------------------------------
+   PARITY VERIFICATION GATE (Must return $0.00 Variance across every category)
+   ---------------------------------------------------------------------------- */
+DEFINE
+    MEASURE Fact_Sales_Lines_500k_Clean[Net Sales Base] =
+        SUMX(
+            Fact_Sales_Lines_500k_Clean,
+            Fact_Sales_Lines_500k_Clean[Qty] * Fact_Sales_Lines_500k_Clean[Unit_Price]
+        )
+    MEASURE Fact_Sales_Lines_500k_Clean[V_Anti] =
+        CALCULATE(
+            [Net Sales Base],
+            FILTER(
+                Fact_Sales_Lines_500k_Clean,
+                RELATED(Dim_Branch_Scale[Region_Code]) = "CA-EAST"
+                    && Fact_Sales_Lines_500k_Clean[Line_Type] = "INVOICE"
+                    && Fact_Sales_Lines_500k_Clean[Qty] >= 10
+            )
+        )
+    MEASURE Fact_Sales_Lines_500k_Clean[V_Clean] =
+        CALCULATE(
+            [Net Sales Base],
+            KEEPFILTERS(Dim_Branch_Scale[Region_Code] = "CA-EAST"),
+            KEEPFILTERS(Fact_Sales_Lines_500k_Clean[Line_Type] = "INVOICE"),
+            KEEPFILTERS(Fact_Sales_Lines_500k_Clean[Qty] >= 10)
+        )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Dim_Product_Scale[Category],
+    "AntiPattern_USD", [V_Anti],
+    "Refactored_USD",  [V_Clean],
+    "Variance_USD",    ROUND([V_Clean] - [V_Anti], 2)
+)
+ORDER BY Dim_Product_Scale[Category]
