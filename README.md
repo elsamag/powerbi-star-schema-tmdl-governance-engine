@@ -34,7 +34,8 @@ This synthetic reference repository demonstrates the source-controlled Power BI 
 3. **Executive Reconciliation Audit (Page 1):** Three KPI cards and an expanded Region/Customer matrix reconciling all 3 regions (CA-EAST, US-CENTRAL, US-EAST) and 4 customers to the exact total.
    ![Reconciliation Audit Matrix](docs/images/item3_reconciliation_matrix.png)
 
-4. **Dynamic Row-Level Security Validation (Page 2):** Tested Regional_Branch_Manager as egional.lead.ca@clientdomain.com, restricting output strictly to CA-EAST (MTL-01 at $388,500.00 and TOR-01 at $665,131.25, totaling $1,053,631.25) while blocking US branches and failing closed for unmatched logins.
+4. **Dynamic Row-Level Security Validation (Page 2):** Tested Regional_Branch_Manager as 
+egional.lead.ca@clientdomain.com, restricting output strictly to CA-EAST (MTL-01 at $388,500.00 and TOR-01 at $665,131.25, totaling $1,053,631.25) while blocking US branches and failing closed for unmatched logins.
    ![RLS Regional Manager View](docs/images/item4_rls_regional_view.png)
 
 ---
@@ -54,4 +55,11 @@ Added December 10, 2026 to extend the repository with upstream cloud compute cos
 ![Experiment 01 Variant A Cold Timings](docs/images/exp01_dax_variant_a_cold.png)
 ![Experiment 01 Variant B Cold Timings](docs/images/exp01_dax_variant_b_cold.png)
 ![Experiment 01 Parity Verification Gate](docs/images/exp01_dax_parity_gate.png)
+## Pre-Refresh CI Duplicate-Key & Fan-Out Gate (GitHub Actions)
+
+Located in `.github/workflows/ci-customer-key-gate.yml` and `tests/ci_fanout_gate/`:
+
+- **Architecture:** Two-stage gated workflow (`pre-refresh-key-gate` -> `trigger-semantic-model-refresh`) validating `Dim_Customer(CustomerKey)` uniqueness, zero orphan foreign keys, and `$0.00` joined-vs-raw sales reconciliation before authorizing a Power BI / Fabric dataset refresh.
+- **Failing Run Proof (Blocked Load):** Unpatched CRM extract containing **142 duplicate `CustomerKey` rows** (`642` rows / `500` distinct) triggers **+30.00% join fan-out** (`$1,846,633.75` vs. `$1,420,487.50`, `+$426,146.25`), exiting `1` and skipping downstream semantic model refresh -> [Failing GitHub Actions Run (#50292061628)](https://github.com/elsamag/powerbi-star-schema-tmdl-governance-engine/actions/runs/50292061628)
+- **Passing Run Proof (Deduplicated `1:*` Grain):** Deterministic `ROW_NUMBER() OVER (PARTITION BY CustomerKey ORDER BY IsActive DESC, UpdatedAt DESC, CrmRecordId DESC) = 1` load view restores `500 / 500` unique keys, `$1,420,487.50` total (`$0.00` variance), and `$1,053,631.25` `CA-EAST` regional slice, unlocking downstream model refresh -> [Passing GitHub Actions Run (#50293335130)](https://github.com/elsamag/powerbi-star-schema-tmdl-governance-engine/actions/runs/50293335130)
 
