@@ -1,11 +1,27 @@
--- vw_dim_customer_load.sql (COMMIT 1: Unpatched CRM pass-through - triggers CI gate failure)
--- Simulates raw CRM staging extract loaded directly into Dim_Customer without grain deduplication.
+-- vw_dim_customer_load.sql (Deterministic 1-row-per-CustomerKey deduplication view)
+-- Enforces strict 1:* Dim_Customer grain prior to Power BI / Fabric semantic model refresh.
+WITH ranked_crm AS (
+    SELECT
+        CustomerKey,
+        CustomerName,
+        RegionCode,
+        Segment,
+        CAST(IsActive AS INTEGER) AS IsActive,
+        UpdatedAt,
+        CrmRecordId,
+        ROW_NUMBER() OVER (
+            PARTITION BY CustomerKey
+            ORDER BY CAST(IsActive AS INTEGER) DESC, UpdatedAt DESC, CrmRecordId DESC
+        ) AS rn
+    FROM raw_crm_customer_extract
+)
 SELECT
     CustomerKey,
     CustomerName,
     RegionCode,
     Segment,
-    CAST(IsActive AS INTEGER) AS IsActive,
+    IsActive,
     UpdatedAt,
     CrmRecordId
-FROM raw_crm_customer_extract;
+FROM ranked_crm
+WHERE rn = 1;
